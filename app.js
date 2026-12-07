@@ -501,7 +501,9 @@ document.getElementById("tabPits").onclick = function(){ showTab("pits"); };
 document.getElementById("tabConc").onclick = function(){ showTab("conc"); };
 
 async function loadConc() {
+  const sum = document.getElementById("concSummary");
   try {
+    if (sum) sum.innerHTML = '<span class="chip">載入中…</span>';
     const rows = await sbFetch("/rest/v1/concrete?select=*&order=day.asc,id.asc");
     CONC = rows || [];
     const st = await sbFetch("/rest/v1/settings?key=eq.total_vol&select=value");
@@ -509,7 +511,10 @@ async function loadConc() {
     const el = document.getElementById("cTotal");
     if (el) el.value = TOTAL_VOL;
     renderConc();
-  } catch (e) { console.warn("loadConc", e); }
+  } catch (e) {
+    console.warn("loadConc", e);
+    if (sum) sum.innerHTML = '<span class="chip" style="color:#f85149">載入失敗: ' + (e.message || e) + '</span>';
+  }
 }
 
 function renderConc() {
